@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASL Communicator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <h1>ASL <span>COMMUNICATOR</span></h1>
+          <p>REAL-TIME SIGN LANGUAGE RECOGNITION</p>
+        </div>
+      </div>
+      <div class="system-state"><span class="pulse"></span><span id="systemStatus">SYSTEM READY</span></div>
+    </header>
+
+    <main class="workspace">
+      <section class="camera-card panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">LIVE INPUT</span><h2>Camera view</h2></div>
+          <span class="live-tag"><i></i> LIVE</span>
+        </div>
+        <div class="camera-stage">
+          <video id="camera" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="camera-icon">◎</div>
+            <strong>Your camera preview will appear here</strong>
+            <span>Allow camera access to begin recognition</span>
+          </div>
+          <div class="camera-hint">Keep your hand inside the frame</div>
+        </div>
+        <div class="camera-actions">
+          <button class="btn btn-primary" id="startCamera">Start camera</button>
+          <button class="btn btn-quiet" id="stopCamera" disabled>Stop camera</button>
+          <span class="camera-note" id="cameraNote">Camera is off</span>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel prediction-card">
+          <span class="eyebrow">RECOGNITION RESULT</span>
+          <div class="prediction-letter" id="prediction">—</div>
+          <div class="confidence-row"><span>Model confidence</span><strong id="confidence">0%</strong></div>
+          <div class="confidence-track"><div id="confidenceBar"></div></div>
+          <div class="movement-box">
+            <div class="movement-icon">↝</div>
+            <div><span class="eyebrow">DYNAMIC GESTURES</span><strong>J / Z movement</strong><p id="movementStatus">Waiting for hand movement…</p></div>
+          </div>
+        </section>
+
+        <section class="panel sentence-card">
+          <div class="panel-heading sentence-heading">
+            <div><span class="eyebrow">BUILD YOUR MESSAGE</span><h2>Your sentence</h2></div>
+            <span class="letter-count" id="letterCount">0 chars</span>
+          </div>
+          <textarea id="sentence" placeholder="Your accepted letters will appear here…" spellcheck="false"></textarea>
+          <div class="sentence-actions">
+            <button class="btn btn-primary" id="startSentence">Start sentence</button>
+            <button class="btn btn-outline" id="acceptLetter" disabled>Accept letter <kbd>Enter</kbd></button>
+          </div>
+          <div class="edit-actions">
+            <button class="text-button" id="addSpace">+ Add space</button>
+            <button class="text-button" id="deleteChar">Delete last</button>
+            <button class="text-button danger" id="clearSentence">Clear</button>
+          </div>
+          <button class="btn btn-speak" id="speakSentence">▶ &nbsp; Speak sentence</button>
+          <p class="sentence-status" id="sentenceStatus">Start sentence mode, then press Enter to accept a prediction.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <div><span class="footer-dot"></span> Runs locally on your computer</div>
+      <div>ASL alphabet · 24 static signs · J/Z movement recognition</div>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

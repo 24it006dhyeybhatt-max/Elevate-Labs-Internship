@@ -1,92 +1,162 @@
-from pathlib import Path
-import argparse, json
-import joblib
-import matplotlib.pyplot as plt
-import numpy as np
+
 import pandas as pd
-from sklearn.preprocessing import MinMaxScaler
-from tensorflow import keras
-from data_utils import FEATURES, download_stock_data, make_sequences, regression_metrics
+import numpy as np
+import joblib
 
-def build_model(lookback, n_features):
-    model = keras.Sequential([
-        keras.layers.Input(shape=(lookback, n_features)),
-        keras.layers.LSTM(48, return_sequences=True, dropout=0.10),
-        keras.layers.LayerNormalization(),
-        keras.layers.LSTM(24, dropout=0.10),
-        keras.layers.Dense(16, activation="relu"),
-        keras.layers.Dropout(0.15),
-        keras.layers.Dense(1)
-    ])
-    model.compile(optimizer=keras.optimizers.Adam(learning_rate=0.0005, clipnorm=1.0),
-                  loss=keras.losses.Huber(),
-                  metrics=[keras.metrics.MeanAbsoluteError(name="mae")])
-    return model
+from pathlib import Path
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import classification_report
+from sklearn.metrics import confusion_matrix
 
-def train(ticker="AAPL", period="5y", epochs=60, lookback=60):
-    root = Path(__file__).resolve().parent
-    artifacts, outputs = root/"artifacts", root/"outputs"
-    artifacts.mkdir(exist_ok=True); outputs.mkdir(exist_ok=True)
-    data = download_stock_data(ticker, period)
-    values = data[FEATURES].astype(float).values
-    n = len(values)
-    train_end, val_end = int(n*.70), int(n*.85)
-    if train_end <= lookback+30 or val_end >= n:
-        raise ValueError("Not enough observations for chronological splits.")
-    scaler = MinMaxScaler().fit(values[:train_end])
-    scaled = scaler.transform(values)
-    X, y, pos = make_sequences(scaled, lookback)
-    tr, va, te = pos < train_end, (pos >= train_end)&(pos < val_end), pos >= val_end
-    X_train, y_train = X[tr], y[tr]
-    X_val, y_val = X[va], y[va]
-    X_test, y_test = X[te], y[te]
-    if not len(X_train) or not len(X_val) or not len(X_test):
-        raise ValueError("A train, validation or test segment is empty. Increase the date range.")
-    model = build_model(lookback, len(FEATURES))
-    callbacks = [
-        keras.callbacks.EarlyStopping(monitor="val_loss", patience=10, min_delta=1e-5, restore_best_weights=True),
-        keras.callbacks.ReduceLROnPlateau(monitor="val_loss", patience=4, factor=.5, min_lr=1e-5),
-        keras.callbacks.TerminateOnNaN()
-    ]
-    history = model.fit(X_train, y_train, validation_data=(X_val,y_val), epochs=epochs,
-                        batch_size=32, shuffle=False, callbacks=callbacks, verbose=1)
-    pred_s = model.predict(X_test, verbose=0).reshape(-1)
-    actual = y_test*scaler.data_range_[0]+scaler.data_min_[0]
-    predicted = pred_s*scaler.data_range_[0]+scaler.data_min_[0]
-    baseline = X_test[:,-1,0]*scaler.data_range_[0]+scaler.data_min_[0]
-    dates = data.index[pos[te]]
-    metrics = regression_metrics(actual,predicted)
-    baseline_metrics = regression_metrics(actual,baseline)
-    improvement = ((baseline_metrics["MAE"]-metrics["MAE"])/baseline_metrics["MAE"]*100
-                   if baseline_metrics["MAE"] else 0.0)
-    result = pd.DataFrame({"Date":dates,"Actual_Close":actual,
-                           "LSTM_Predicted_Close":predicted,"Persistence_Baseline":baseline})
-    model.save(artifacts/"lstm_model.keras")
-    joblib.dump(scaler,artifacts/"scaler.joblib")
-    metadata = {"ticker":ticker.upper(),"period":period,"lookback":lookback,"features":FEATURES,
-                "split":{"train":.70,"validation":.15,"test":.15},
-                "metrics":metrics,"persistence_baseline_metrics":baseline_metrics,
-                "mae_improvement_vs_baseline_percent":float(improvement),
-                "best_validation_loss":float(min(history.history["val_loss"]))}
-    (artifacts/"metadata.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
-    result.to_csv(outputs/"predictions.csv",index=False)
-    plt.figure(figsize=(13,5.5))
-    plt.plot(dates,actual,label="Actual close",linewidth=2)
-    plt.plot(dates,predicted,label="LSTM estimate",linewidth=1.7)
-    plt.plot(dates,baseline,label="Persistence baseline",linewidth=1.2,alpha=.8)
-    plt.title(f"{ticker.upper()} — chronological test-set evaluation")
-    plt.xlabel("Date"); plt.ylabel("Adjusted close"); plt.legend(); plt.grid(alpha=.22)
-    plt.tight_layout(); plt.savefig(outputs/"prediction_plot.png",dpi=180); plt.close()
-    print("LSTM test metrics:",metrics)
-    print("Persistence baseline:",baseline_metrics)
-    print(f"MAE improvement vs baseline: {improvement:.2f}% (negative means LSTM did worse)")
-    return model,scaler,result,metrics,baseline_metrics
+BASE_DIR = Path(__file__).parent
 
-if __name__ == "__main__":
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--ticker",default="AAPL")
-    parser.add_argument("--period",default="5y",choices=["1y","2y","5y","10y","max"])
-    parser.add_argument("--epochs",type=int,default=60)
-    parser.add_argument("--lookback",type=int,default=60)
-    args=parser.parse_args()
-    train(args.ticker,args.period,args.epochs,args.lookback)
+ORIGINAL_PATH = BASE_DIR / "dataset" / "raw" / "landmarks.csv"
+EXTERNAL_PATH = BASE_DIR / "dataset" / "raw" / "external_landmarks_clean.csv"
+
+MODEL_DIR = BASE_DIR / "models"
+MODEL_PATH = MODEL_DIR / "sign_language_model_augmented.pkl"
+
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+EXPECTED_CLASSES = set("ABCDEFGHIKLMNOPQRSTUVWXY")
+
+print("Loading original webcam dataset...")
+original_df = pd.read_csv(ORIGINAL_PATH)
+
+print("Loading cleaned external dataset...")
+external_df = pd.read_csv(EXTERNAL_PATH)
+
+print("\nOriginal Dataset Shape:", original_df.shape)
+print("External Dataset Shape:", external_df.shape)
+
+if original_df.isnull().sum().sum() > 0:
+    print("Error: Missing values in original dataset.")
+    raise SystemExit
+
+if external_df.isnull().sum().sum() > 0:
+    print("Error: Missing values in external dataset.")
+    raise SystemExit
+
+if list(original_df.columns) != list(external_df.columns):
+    print("Error: Dataset columns do not match.")
+    raise SystemExit
+
+print("\nRemoving J and Z from static external dataset...")
+external_df = external_df[
+    ~external_df["label"].isin(["J", "Z"])
+]
+
+print("External static dataset shape:", external_df.shape)
+
+print("\nCombining both datasets...")
+df = pd.concat(
+    [original_df, external_df],
+    ignore_index=True
+)
+
+print("Combined Dataset Shape:", df.shape)
+
+X = df.drop("label", axis=1).astype(float)
+y = df["label"].astype(str)
+
+if X.shape[1] != 63:
+    print("Error: Expected exactly 63 landmark features.")
+    raise SystemExit
+
+if not np.isfinite(X.to_numpy()).all():
+    print("Error: Infinite or invalid feature values found.")
+    raise SystemExit
+
+print("\nChecking for conflicting labels...")
+
+conflicts = df.groupby(
+    list(X.columns)
+)["label"].nunique()
+
+if (conflicts > 1).any():
+    print("Error: Same landmark features have different labels.")
+    raise SystemExit
+
+print("No conflicting labels found.")
+
+before = len(df)
+
+df = df.drop_duplicates().reset_index(drop=True)
+
+removed = before - len(df)
+
+print("\nDuplicate rows removed:", removed)
+print("Final Dataset Shape:", df.shape)
+
+X = df.drop("label", axis=1).astype(float)
+y = df["label"].astype(str)
+
+actual_classes = set(y.unique())
+
+print("\nTotal Samples:", len(df))
+print("Gesture Classes:", sorted(actual_classes))
+print("Number of Classes:", len(actual_classes))
+print("Number of Features:", X.shape[1])
+
+if actual_classes != EXPECTED_CLASSES:
+    print("\nError: Expected exactly 24 static classes.")
+    print("Missing Classes:", sorted(EXPECTED_CLASSES - actual_classes))
+    print("Unexpected Classes:", sorted(actual_classes - EXPECTED_CLASSES))
+    raise SystemExit
+
+print("\nSamples per letter:")
+print(y.value_counts().sort_index())
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42,
+    stratify=y
+)
+
+print("\nTraining Samples:", len(X_train))
+print("Testing Samples:", len(X_test))
+
+model = Pipeline([
+    ("scaler", StandardScaler()),
+    ("classifier", MLPClassifier(
+        hidden_layer_sizes=(128, 64),
+        activation="relu",
+        solver="adam",
+        max_iter=1000,
+        random_state=42,
+        early_stopping=True
+    ))
+])
+
+print("\nTraining combined 24-class static model...")
+
+model.fit(X_train, y_train)
+
+print("\nModel training completed!")
+
+y_pred = model.predict(X_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+
+print("\nModel Accuracy:", round(accuracy * 100, 2), "%")
+
+print("\nClassification Report:")
+print(classification_report(
+    y_test,
+    y_pred,
+    zero_division=0
+))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+joblib.dump(model, MODEL_PATH)
+
+print("\nNew augmented model saved successfully!")
+print("Model Location:", MODEL_PATH)
