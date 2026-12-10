@@ -1,0 +1,21 @@
+{
+  "company": "ITC Limited",
+  "ticker": "ITC.NS",
+  "historical_period": "5y",
+  "forecast_horizon_trading_sessions": 10,
+  "lookback_sessions": 60,
+  "features": [
+    "Close",
+    "Volume",
+    "SMA_20",
+    "SMA_50",
+    "RSI_14"
+  ],
+  "historical_test_metrics": {
+    "MAE": 8.555049557034474,
+    "RMSE": 10.374036547670222,
+    "MAPE": 3.0723579106691843,
+    "Directional_Accuracy": 49.717514124293785
+  },
+  "note": "Future values are model-generated scenarios, not actual market data."
+}

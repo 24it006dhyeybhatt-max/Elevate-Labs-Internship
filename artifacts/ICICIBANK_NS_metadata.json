@@ -1,0 +1,21 @@
+{
+  "company": "ICICI Bank",
+  "ticker": "ICICIBANK.NS",
+  "historical_period": "5y",
+  "forecast_horizon_trading_sessions": 10,
+  "lookback_sessions": 60,
+  "features": [
+    "Close",
+    "Volume",
+    "SMA_20",
+    "SMA_50",
+    "RSI_14"
+  ],
+  "historical_test_metrics": {
+    "MAE": 64.88188222019335,
+    "RMSE": 89.36214696546844,
+    "MAPE": 4.598770749446561,
+    "Directional_Accuracy": 56.49717514124294
+  },
+  "note": "Future values are model-generated scenarios, not actual market data."
+}

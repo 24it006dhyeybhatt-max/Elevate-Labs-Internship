@@ -1,0 +1,21 @@
+{
+  "company": "Reliance Industries",
+  "ticker": "RELIANCE.NS",
+  "historical_period": "5y",
+  "forecast_horizon_trading_sessions": 10,
+  "lookback_sessions": 60,
+  "features": [
+    "Close",
+    "Volume",
+    "SMA_20",
+    "SMA_50",
+    "RSI_14"
+  ],
+  "historical_test_metrics": {
+    "MAE": 32.07469989955795,
+    "RMSE": 39.71709401138076,
+    "MAPE": 2.4612994635630767,
+    "Directional_Accuracy": 45.19774011299435
+  },
+  "note": "Future values are model-generated scenarios, not actual market data."
+}
