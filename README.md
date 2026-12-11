@@ -1,46 +1,198 @@
-# StockScope — Stock Price Past & Future Dashboard
+# 🚀 Elevate Labs Internship – Project Portfolio
 
-A simple Streamlit application for an academic LSTM time-series project.
+### Artificial Intelligence | Machine Learning | Deep Learning | Computer Vision
 
-## What the user does
-1. Open the dashboard.
-2. Select one of 10 Indian companies from the left dropdown.
-3. Wait while the app downloads 5 years of historical data and trains the LSTM model.
-4. View the past stock-price chart.
-5. View the estimated next 10 trading sessions.
-6. Optionally open the forecast table or download a CSV.
+Welcome to my Elevate Labs Internship Project Repository!
 
-There are no extra sliders, period controls, or manual training buttons.
+This repository showcases two practical projects developed during my internship, focusing on real-world applications of Artificial Intelligence, Machine Learning, Deep Learning and Computer Vision.
 
-## Companies
-Reliance Industries, TCS, HDFC Bank, ICICI Bank, Infosys, ITC, SBI, Bharti Airtel, Wipro, and Larsen & Toubro.
+The projects demonstrate the implementation of intelligent systems for real-time sign language recognition and stock price trend prediction.
 
-## Setup (Windows PowerShell)
-Run these commands from the project folder:
+---
 
-```powershell
-py -3.11 -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
+# 📌 Projects Overview
+
+| No. | Project | Domain |
+|---|---|---|
+| 01 | Real-Time Sign Language Recognition | Artificial Intelligence & Computer Vision |
+| 02 | StockScope – Stock Price Trend Prediction Using LSTM | Deep Learning & Time Series Prediction |
+
+---
+
+# 🤟 PROJECT 01 – Real-Time Sign Language Recognition
+
+## 📖 About the Project
+
+Real-Time Sign Language Recognition is an AI-powered application designed to recognize American Sign Language (ASL) hand gestures using computer vision and machine learning.
+
+The application uses a webcam to capture hand gestures, MediaPipe to detect and extract hand landmarks, and a trained machine learning model to recognize the corresponding signs.
+
+The recognized gestures are converted into readable text, helping make communication more accessible.
+
+## ⚙️ Technologies Used
+
+- Python
+- OpenCV
+- MediaPipe
+- Scikit-learn
+- NumPy
+- Pandas
+- Joblib
+
+## ✨ Key Features
+
+- Real-time hand gesture detection using a webcam.
+- Hand landmark tracking using MediaPipe.
+- ASL alphabet recognition.
+- Machine learning-based gesture classification.
+- Dynamic gesture recognition for supported signs.
+- Text and word formation.
+- Prediction confidence display.
+- Text-to-Speech functionality, if enabled in the application.
+
+## 🎬 Project Demonstration
+
+Watch the working demonstration of the Sign Language Recognition application:
+
+👉 **[▶ WATCH SIGN LANGUAGE RECOGNITION DEMO](https://drive.google.com/file/d/1S3nN0hyQH8Lm2z5XVBTlokZgG5kEYpU3/view?usp=sharing)**
+
+## 💻 Source Code
+
+👉 [View Sign Language Recognition – GitHub Repository](https://github.com/24it006dhyeybhatt-max/ASL-Communicator)
+
+---
+
+# 📈 PROJECT 02 – StockScope: Stock Price Trend Prediction Using LSTM
+
+## 📖 About the Project
+
+StockScope is a stock price trend prediction application developed using Long Short-Term Memory (LSTM), a deep learning architecture designed for sequential data.
+
+The project analyses historical stock market data and uses an LSTM model to identify patterns and generate stock price predictions.
+
+An interactive web interface built using Streamlit allows users to explore stock information and visualize prediction results.
+
+## ⚙️ Technologies Used
+
+- Python
+- TensorFlow / Keras
+- Long Short-Term Memory (LSTM)
+- Pandas
+- NumPy
+- Matplotlib
+- Scikit-learn
+- Streamlit
+
+## ✨ Key Features
+
+- Historical stock price analysis.
+- LSTM-based stock price prediction.
+- Interactive Streamlit dashboard.
+- Stock price trend visualization.
+- Actual vs. predicted price comparison.
+- Graphical representation of prediction results.
+- Interactive user interface.
+
+## 🌐 Live Application
+
+Explore the deployed StockScope application:
+
+👉 **[🚀 LAUNCH STOCKSCOPE – LIVE WEB APP](https://stockscope-stock-price-prediction.streamlit.app/)**
+
+## 💻 Source Code
+
+👉 [View StockScope – GitHub Repository](https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM)
+
+---
+---
+
+# 🛠️ Installation and Setup
+
+## Prerequisites
+
+Make sure you have the following installed:
+
+- Python
+- Git
+- Visual Studio Code
+- pip package manager
+
+## 1. Clone the Combined Repository
+
+```bash
+git clone https://github.com/24it006dhyeybhatt-max/Elevate-Labs-Internship.git
 ```
 
-Then open the local URL printed by Streamlit, usually http://localhost:8501.
+## 2. Navigate to the Repository
 
-You can also double-click `setup_venv.bat` to create the environment and install dependencies, then use `run_app.bat` to launch the dashboard.
+```bash
+cd Elevate-Labs-Internship
+```
 
-## Main files
-- `app.py`: simple UI, historical chart, automatic LSTM training and future estimates.
-- `data_utils.py`: Yahoo Finance download, SMA/RSI features, sequence creation and evaluation metrics.
-- `train_model.py`: LSTM architecture and reusable model training functions.
-- `notebooks/`: interactive notebook version.
-- `artifacts/`: trained model, scaler and metadata generated after running.
-- `outputs/`: CSV predictions generated after running.
+## 3. Install Project Dependencies
 
-## Model and interpretation
-The model uses the previous 60 trading sessions and five features: adjusted close, volume, SMA 20, SMA 50, and RSI 14. It uses a chronological 70% training, 15% validation and 15% test split. The scaler is fitted on training data only.
+Install the dependencies from the appropriate requirements file for the project you want to run.
 
-The dashboard displays actual historical prices separately from future model estimates. The future path is a recursive 10-session scenario. Since future volume and RSI are unknown, the forecast carries their latest observed values forward and updates moving averages from its own estimated closes. This is a simplifying assumption, not a reliable market quote.
+```bash
+pip install -r requirements.txt
+```
 
-The historical test metrics are not a guarantee of future performance. No model can promise perfectly accurate stock-price forecasts. Use this project for education, not as the sole basis for investment decisions.
+Note: Some dependencies or setup steps may differ between the two projects. Follow the respective project's source files and configuration.
+
+## 4. Run the Applications
+
+For the Sign Language Recognition project, run its webcam recognition entry-point Python file.
+
+For StockScope, the deployed application is available online:
+
+https://stockscope-stock-price-prediction.streamlit.app/
+
+---
+
+# 🔗 IMPORTANT PROJECT LINKS
+
+| Resource | Link |
+|---|---|
+| Sign Language Recognition – GitHub | [ASL Communicator](https://github.com/24it006dhyeybhatt-max/ASL-Communicator) |
+| Sign Language Recognition – Demo | [Watch Demo](https://drive.google.com/file/d/1S3nN0hyQH8Lm2z5XVBTlokZgG5kEYpU3/view?usp=sharing) |
+| StockScope – GitHub | [StockScope Source Code](https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM) |
+| StockScope – Live Application | [Launch Web App](https://stockscope-stock-price-prediction.streamlit.app/) |
+| Combined Internship Repository | [Elevate Labs Internship](https://github.com/24it006dhyeybhatt-max/Elevate-Labs-Internship) |
+
+---
+
+# 🎓 INTERNSHIP INFORMATION
+
+**Organization:** Elevate Labs
+
+**Program:** Internship
+
+**Projects Developed:** 2
+
+### Project Titles
+
+1. Real-Time Sign Language Recognition
+2. StockScope – Stock Price Trend Prediction Using LSTM
+
+---
+
+# 👨‍💻 AUTHOR
+
+**Dhyey Bhatt**
+
+GitHub Profile:  
+[24it006dhyeybhatt-max](https://github.com/24it006dhyeybhatt-max)
+
+---
+
+# 🙏 ACKNOWLEDGEMENT
+
+I sincerely thank **Elevate Labs** for providing me with this opportunity to work on practical projects and strengthen my technical knowledge.
+
+This internship helped me gain hands-on experience in Python programming, Artificial Intelligence, Machine Learning, Deep Learning, Computer Vision, model development and web application deployment.
+
+---
+
+⭐ Thank you for visiting my project repository!
+
+**Developed with dedication as part of the Elevate Labs Internship.**
