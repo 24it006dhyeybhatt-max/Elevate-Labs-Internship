@@ -101,7 +101,7 @@ Explore the deployed StockScope application:
 
 ## 💻 Source Code
 
-👉 [View StockScope – GitHub Repository]([https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM](https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM))
+👉 [View StockScope GitHub Repository](https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM)
 
 ---
 ---
@@ -155,7 +155,7 @@ https://stockscope-stock-price-prediction.streamlit.app/
 |---|---|
 | Sign Language Recognition – GitHub | [ASL Communicator](https://github.com/24it006dhyeybhatt-max/ASL-Communicator) |
 | Sign Language Recognition – Demo | [Watch Demo](https://drive.google.com/file/d/1S3nN0hyQH8Lm2z5XVBTlokZgG5kEYpU3/view?usp=sharing) |
-| StockScope – GitHub | [StockScope Source Code]([https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM](https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM)) |
+| StockScope – GitHub | [View StockScope GitHub Repository](https://github.com/24it006dhyeybhatt-max/StockScope-Stock-Price-Prediction-LSTM) |
 | StockScope – Live Application | [Launch Web App](https://stockscope-stock-price-prediction.streamlit.app/) |
 | Combined Internship Repository | [Elevate Labs Internship](https://github.com/24it006dhyeybhatt-max/Elevate-Labs-Internship) |
 
